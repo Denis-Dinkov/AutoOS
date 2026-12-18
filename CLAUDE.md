@@ -100,7 +100,7 @@ adb -s <ip>:5555 shell 'logcat -d | grep DiPlay-VideoStats | grep -v stream=111 
 ```
 
 Good is 50–60 `rx` fps while scrolling, `maxGap` under 120 ms, decode `p90` under 16–20 ms. A still screen sends few frames, so low numbers without scrolling mean nothing. Waze sends about 30 fps; the box cannot raise that.
-Swiping between CarPlay's icon pages, measured on the test box from the display's own frame times: 45 fps with 26% of frames late by default, 54-57 fps with 4-7% late with Smooth video and Direct video output. The first 15 seconds after connecting are less smooth.
+Swiping between CarPlay's icon pages, measured on the test box from the display's own frame times: 45 fps with 26% of frames late by default, 54-58 fps with 3-7% late with Smooth video and Direct video output. It is less smooth right after connecting and in the first minute or so after the box starts.
 
 ## 6. Last: Wi-Fi off for the car
 
