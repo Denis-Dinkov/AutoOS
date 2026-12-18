@@ -79,12 +79,16 @@ Then in DiPlay → Settings (the search field finds each one):
 | Efficient video (HEVC) | On, only with a hardware decoder | sharper picture for the same data |
 | Resolution | 100% | 67% is lighter if the box cannot keep up |
 | Frame rate | 60 fps | |
+| Smooth video (experimental) | On | shows frames at the iPhone's own rhythm; costs about 60 ms of touch delay |
+| Direct video output (experimental) | On | the decoder's picture goes straight to the display hardware; decoding fell from about 15 to 5 ms |
 | Share the live map with other launchers | On | the map on AutoOS's home screen |
 | CarPlay map on instrument cluster | On | the stream that map uses |
 | Open after the car starts | as the person likes | DiPlay then opens over AutoOS after boot |
 | Car button in CarPlay | optional | "Choose image" offers the bundled Audi icon; the button returns to AutoOS |
 
 Choose "Reconnect now" afterwards.
+With the two experimental options, screenshots of CarPlay can come out blank although the screen is fine. Ask the person to look, and turn both off if their screen is blank too.
+All of these settings survive a restart of the box.
 Check: `logcat -d | grep "video decoder configured"` shows `video/hevc` and a vendor decoder.
 
 ## 5. Measure
@@ -96,6 +100,7 @@ adb -s <ip>:5555 shell 'logcat -d | grep DiPlay-VideoStats | grep -v stream=111 
 ```
 
 Good is 50–60 `rx` fps while scrolling, `maxGap` under 120 ms, decode `p90` under 16–20 ms. A still screen sends few frames, so low numbers without scrolling mean nothing. Waze sends about 30 fps; the box cannot raise that.
+Swiping between CarPlay's icon pages, measured on the test box from the display's own frame times: 45 fps with 26% of frames late by default, 54-57 fps with 4-7% late with Smooth video and Direct video output. The first 15 seconds after connecting are less smooth.
 
 ## 6. Last: Wi-Fi off for the car
 
