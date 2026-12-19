@@ -1,37 +1,39 @@
 # AutoOS
 
-Лек лаунчер за кола за Android TV бокс (правен за EON бокс + Audi RNS-E, 800×480). Показва живата карта от CarPlay, данни от OBD, управлява Wi-Fi, Bluetooth и hotspot-а. CarPlay идва от [DiPlay](https://github.com/shihabal3amri/DiPlay) – отделно приложение, което се инсталира до него.
+A light car launcher for an Android TV box (made for an EON box on an Audi RNS-E screen, 800×480). It shows the live CarPlay map and OBD data, and controls Wi-Fi, Bluetooth and the hotspot. CarPlay comes from [DiPlay](https://github.com/shihabal3amri/DiPlay), a separate app installed next to it.
 
-## Инсталиране с Claude
+The launcher's own interface is in Bulgarian.
 
-Трябват ти: компютър с [Claude Code](https://claude.com/claude-code), боксът включен и в същата Wi-Fi мрежа, iPhone.
+## Install with Claude
 
-1. На бокса: Настройки → Информация за устройството → натисни 7 пъти „Компилация“. После Опции за програмисти → включи „Отстраняване на грешки“ (USB и/или през мрежа).
-2. Виж IP адреса на бокса в Настройки → Мрежа.
-3. Отвори Claude Code в празна папка и постави това, със своя IP адрес:
+You need a computer with [Claude Code](https://claude.com/claude-code), the box switched on and on the same Wi-Fi network, and an iPhone.
+
+1. On the box: Settings → Device info → press "Build" 7 times. Then Developer options → turn on "Debugging" (USB and/or over the network).
+2. Find the box's IP address in Settings → Network.
+3. Open Claude Code in an empty folder and paste this, with your own IP address:
 
 ```text
-Инсталирай AutoOS и DiPlay на моя Android бокс и ги настрой за най-плавен CarPlay.
-Репо: https://github.com/Denis-Dinkov/AutoOS
-IP на бокса: 192.168.X.X
-Клонирай репото, прочети CLAUDE.md и следвай стъпките. Питай ме, преди да промениш системна настройка.
+Install AutoOS and DiPlay on my Android box and set them up for the smoothest CarPlay.
+Repo: https://github.com/Denis-Dinkov/AutoOS
+Box IP: 192.168.X.X
+Clone the repo, read CLAUDE.md and follow its steps. Ask me before you change a system setting.
 ```
 
-4. Когато на екрана излезе „Разрешаване на отстраняването на грешки?“, потвърди го. Само ти можеш да го направиш.
+4. When "Allow debugging?" appears on the screen, confirm it. Only you can do that.
 
-## Най-важното за плавен CarPlay
+## What matters most for smooth CarPlay
 
-- **Преди да тръгнеш с колата:** Връзки → „Изключи Wi-Fi за колата“. Без позната мрежа наблизо боксът постоянно търси, а това сваля CarPlay от около 55 на 10–37 кадъра. Hotspot-ът остава пуснат.
-- Ако DiPlay покаже „Car hotspot is off“, изчакай 20 секунди и натисни „Retry connection“.
-- В DiPlay: HEVC, Smooth video и Direct video output включени, Resolution 100%, Frame rate 60 fps. Настройките остават и след рестарт.
-- Картата на Waze идва от телефона на около 30 кадъра. Това не може да се вдигне от бокса.
+- **Before you drive off:** Връзки (Connections) → „Изключи Wi-Fi за колата“ (Turn Wi-Fi off for the car). With no known network nearby the box keeps searching, and that takes CarPlay from about 55 down to 10–37 frames per second. The hotspot stays on.
+- If DiPlay shows "Car hotspot is off", wait 20 seconds and press "Retry connection".
+- In DiPlay: HEVC, Smooth video and Direct video output on, Resolution 100%, Frame rate 60 fps. The settings survive a restart.
+- The Waze map comes from the phone at about 30 frames per second. The box cannot raise that.
 
-## Ограничения
+## Limits
 
-- Изпробван е само на един EON бокс с Android 12 и DiPlay 0.2.22. На друг бокс hotspot-ът или картата може да не тръгнат.
-- OBD работи с Bluetooth ELM327. Стойностите са избрани за Audi A4 B7 2.0 TDI и още не са проверени с истински адаптер в кола.
-- Не бърка в системата на бокса за постоянно: виж „Връщане назад“ в [CLAUDE.md](CLAUDE.md).
+- Tested on one EON box with Android 12 and DiPlay 0.2.22. On another box the hotspot or the map may not work.
+- OBD works with a Bluetooth ELM327. The values are chosen for an Audi A4 B7 2.0 TDI and have not been checked with a real adapter in a car yet.
+- The system settings it changes can be put back: see "Undo" in [CLAUDE.md](CLAUDE.md).
 
-## Лиценз
+## License
 
-[GPL-3.0](LICENSE). Проектът не е свързан с Audi, Apple, EON или DiPlay. Имената и логата са на собствениците им.
+[GPL-3.0](LICENSE). This project is not affiliated with Audi, Apple, EON or DiPlay. Names and logos belong to their owners.
