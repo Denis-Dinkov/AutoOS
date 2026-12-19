@@ -190,8 +190,8 @@ class HomeActivity : Activity(), Elm.Listener {
         setPadding(0, 12.u, 0, 8.u)
         background = ColorDrawable(T.dock)
         clock = text("", 22, T.text, 700)
-        addView(clock)
-        mode = text("ДЕН", 11, T.muted, 600).apply {
+        addView(clock.lp())
+        mode = text("DAY", 11, T.muted, 600).apply {
             letterSpacing = 0.1f
             pad(10, 5)
             pressable(8, { solidBg(Color.TRANSPARENT, 8) }) { toggleMode() }
@@ -245,7 +245,7 @@ class HomeActivity : Activity(), Elm.Listener {
     /** Wireless CarPlay joins the iPhone to the box's hotspot, so it goes up first. */
     private fun carPlay() {
         if (Prefs.sp.getBoolean("autoAp", true) && !Hotspot.isOn(this)) Hotspot.set(this, true) { err -> err?.let(::toast) }
-        if (!openCarPlay()) toast("DiPlay не е инсталиран")
+        if (!openCarPlay()) toast("DiPlay is not installed")
     }
 
     // ---------- hotspot ----------
@@ -256,8 +256,8 @@ class HomeActivity : Activity(), Elm.Listener {
     fun toggleHotspot() {
         val on = !Hotspot.isOn(this)
         Hotspot.manualOff = !on
-        toast(if (on) "Пускам hotspot…" else "Спирам hotspot…")
-        Hotspot.set(this, on) { err -> toast(err ?: if (on) "Hotspot е пуснат" else "Hotspot е спрян") }
+        toast(if (on) "Starting the hotspot…" else "Stopping the hotspot…")
+        Hotspot.set(this, on) { err -> toast(err ?: if (on) "Hotspot is on" else "Hotspot is off") }
     }
 
     fun paintHotspot() {
@@ -269,7 +269,7 @@ class HomeActivity : Activity(), Elm.Listener {
     // ---------- home ----------
     private fun homeView(): View {
         cpDot = dot(T.muted)
-        cpText = text("Свързване…", 12, T.muted)
+        cpText = text("Connecting…", 12, T.muted)
         val slot = FrameLayout(this).apply {
             background = solidBg(T.chip, 12)
             clipToOutline = true
@@ -280,13 +280,13 @@ class HomeActivity : Activity(), Elm.Listener {
                 (cpDot.background as GradientDrawable).setColor(if (live) T.OK else T.WARN)
             }.also { slot.addView(it, MATCH, MATCH) }
         } else {
-            slot.addView(text("Картата иска Android 11", 14, T.muted).apply { gravity = Gravity.CENTER }, MATCH, MATCH)
+            slot.addView(text("The map needs Android 11", 14, T.muted).apply { gravity = Gravity.CENTER }, MATCH, MATCH)
         }
         val hero = col(
             row(cpDot.lp(10.u, 10.u, r = 10.u), col(text("CarPlay", 17, T.text, 700), cpText.lp(t = 2.u)).lp(0, WRAP, 1f)),
             slot.lp(MATCH, 0, 1f, t = 10.u, b = 10.u),
             row(
-                button("Отвори CarPlay", filled = true) { carPlay() }.lp(0, 52.u, 1f),
+                button("Open CarPlay", filled = true) { carPlay() }.lp(0, 52.u, 1f),
                 iconButton(R.drawable.ic_hotspot) { toggleHotspot() }.also { apBtn = it }.lp(52.u, 52.u, l = 10.u),
                 iconButton(R.drawable.ic_refresh) { map?.run { stop(); start() } }.lp(52.u, 52.u, l = 10.u),
             ),
@@ -364,7 +364,7 @@ class HomeActivity : Activity(), Elm.Listener {
             anim?.cancel()
             shown = Float.NaN
             val na = Elm.supported?.contains(p.id) == false
-            label.text = if (na) "${p.label} · не се поддържа" else p.label
+            label.text = if (na) "${p.label} · not supported" else p.label
             unit.text = p.unit
             value.text = "—"
             bar.scaleX = 0f
@@ -417,7 +417,7 @@ class HomeActivity : Activity(), Elm.Listener {
                     val sel = p.id == t.pid.id
                     val opt = col(
                         text(p.label, 15, T.text, 600),
-                        text(if (ok) listOf(p.code, p.unit).filter { it.isNotEmpty() }.joinToString(" · ") else "не се поддържа", 12, T.muted).lp(t = 4.u),
+                        text(if (ok) listOf(p.code, p.unit).filter { it.isNotEmpty() }.joinToString(" · ") else "not supported", 12, T.muted).lp(t = 4.u),
                     ).apply {
                         gravity = Gravity.CENTER_VERTICAL
                         pad(14, 0)
@@ -430,7 +430,7 @@ class HomeActivity : Activity(), Elm.Listener {
                 repeat(4 - chunk.size) { addView(View(context).lp(0, 1, 1f, l = 4.u, r = 4.u)) }
             }.lp(MATCH, WRAP, b = 8.u))
         }
-        openSheet("Стойност за плочката", grid, selected)
+        openSheet("Value for this tile", grid, selected)
     }
 
     private fun pick(t: Tile, p: Pid) {
@@ -451,9 +451,9 @@ class HomeActivity : Activity(), Elm.Listener {
         val codes = Elm.dtc
         val has = codes.isNotEmpty()
         val s = when {
-            has -> "⚠  ${codes.size} ${if (codes.size == 1) "грешка" else "грешки"} · ${codes.take(3).joinToString(" ")}"
-            Elm.supported == null -> "Грешки · няма връзка с колата"
-            else -> "✓  Няма грешки в двигателя"
+            has -> "⚠  ${codes.size} ${if (codes.size == 1) "fault" else "faults"} · ${codes.take(3).joinToString(" ")}"
+            Elm.supported == null -> "Faults · no connection to the car"
+            else -> "✓  No engine faults"
         }
         for (v in listOf(homeDtc, obdDtc)) {
             v.text = s
@@ -467,34 +467,34 @@ class HomeActivity : Activity(), Elm.Listener {
     private fun openDtc() {
         val body = col()
         if (Elm.dtc.isEmpty()) {
-            body.addView(text(if (Elm.supported != null) "Няма записани грешки." else "Няма връзка с колата.", 15, T.muted).lp(b = 8.u))
+            body.addView(text(if (Elm.supported != null) "No stored faults." else "No connection to the car.", 15, T.muted).lp(b = 8.u))
         }
         for (c in Elm.dtc) body.addView(
-            row(text(c, 16, T.WARN, 700).lp(84.u, WRAP), text(Obd.DTC_TEXT[c] ?: "Непозната · провери с VCDS", 15).lp(0, WRAP, 1f))
+            row(text(c, 16, T.WARN, 700).lp(84.u, WRAP), text(Obd.DTC_TEXT[c] ?: "Unknown · check with VCDS", 15).lp(0, WRAP, 1f))
                 .apply { pad(14, 12); background = solidBg(T.chip, 10) }
                 .lp(MATCH, WRAP, b = 6.u),
         )
         var armed = false
         lateinit var clear: TextView
-        clear = button("Изтрий грешките") {
-            if (!Elm.on) return@button toast("Няма връзка с колата")
+        clear = button("Clear faults") {
+            if (!Elm.on) return@button toast("No connection to the car")
             if (!armed) { // a second press within 3 s confirms
                 armed = true
-                clear.text = "Натисни пак за изтриване"
-                ui.postDelayed({ armed = false; clear.text = "Изтрий грешките" }, 3000)
+                clear.text = "Press again to clear"
+                ui.postDelayed({ armed = false; clear.text = "Clear faults" }, 3000)
                 return@button
             }
             Elm.clearDtc()
-            toast("Изтриване на грешките…")
+            toast("Clearing faults…")
             closeSheet()
         }
         body.addView(
             row(
-                button("Прочети отново") { Elm.readDtc(); toast("Четене на грешките…") }.lp(0, 52.u, 1f, r = 10.u),
+                button("Read again") { Elm.readDtc(); toast("Reading faults…") }.lp(0, 52.u, 1f, r = 10.u),
                 clear.lp(0, 52.u, 1f),
             ).lp(MATCH, WRAP, t = 8.u),
         )
-        openSheet("Грешки в двигателя", body)
+        openSheet("Engine faults", body)
     }
 
     // ---------- OBD events ----------
@@ -578,7 +578,7 @@ class HomeActivity : Activity(), Elm.Listener {
     fun applyBrightness() {
         val night = if (Prefs.sp.getBoolean("auto", true)) nightNow() else Prefs.sp.getBoolean("night", false)
         val pct = if (night) Prefs.sp.getInt("nightPct", 30) else Prefs.sp.getInt("dayPct", 100)
-        mode.text = if (night) "НОЩ" else "ДЕН"
+        mode.text = if (night) "NIGHT" else "DAY"
         val dim = (100 - pct) / 100f * 0.78f // never fully black: stays readable
         val overApps = Settings.canDrawOverlays(this)
         localDim.alpha = if (overApps) 0f else dim
@@ -586,22 +586,22 @@ class HomeActivity : Activity(), Elm.Listener {
     }
 
     private fun toggleMode() {
-        val night = mode.text == "ДЕН"
+        val night = mode.text == "DAY"
         Prefs.sp.edit().putBoolean("auto", false).putBoolean("night", night).apply()
         applyBrightness()
-        toast(if (night) "Нощен режим · ръчно" else "Дневен режим · ръчно")
+        toast(if (night) "Night mode · manual" else "Day mode · manual")
     }
 
     private companion object {
         var lastView = "home" // survives recreate() after a theme change
         const val AP_STATE = "android.net.wifi.WIFI_AP_STATE_CHANGED"
         val DOCK = listOf(
-            Triple("home", "Начало", R.drawable.ic_home),
+            Triple("home", "Home", R.drawable.ic_home),
             Triple("carplay", "CarPlay", R.drawable.ic_car),
             Triple("obd", "OBD", R.drawable.ic_gauge),
-            Triple("apps", "Прил.", R.drawable.ic_apps),
-            Triple("conn", "Връзки", R.drawable.ic_wifi),
-            Triple("settings", "Настр.", R.drawable.ic_settings),
+            Triple("apps", "Apps", R.drawable.ic_apps),
+            Triple("conn", "Connect", R.drawable.ic_wifi),
+            Triple("settings", "Settings", R.drawable.ic_settings),
         )
     }
 }

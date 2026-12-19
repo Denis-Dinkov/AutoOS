@@ -67,7 +67,7 @@ class MapPanel(context: Context, private val onState: (text: String, live: Boole
         override fun onServiceDisconnected(name: ComponentName) {
             service = null
             attached = false
-            show("DiPlay спря · картата ще се върне сама")
+            show("DiPlay stopped · the map will come back by itself")
         }
     }
 
@@ -90,10 +90,10 @@ class MapPanel(context: Context, private val onState: (text: String, live: Boole
         val intent = Intent(ACTION_EMBED_MAP)
         val info = context.packageManager.queryIntentServices(intent, 0)
             .firstOrNull { it.serviceInfo.packageName in DIPLAY }?.serviceInfo // only DiPlay gets our surface token
-            ?: return show("Инсталирай DiPlay за CarPlay")
+            ?: return show("Install DiPlay for CarPlay")
         intent.setClassName(info.packageName, info.name)
         bound = context.bindService(intent, connection, Context.BIND_AUTO_CREATE)
-        show(if (bound) "Свързване с DiPlay…" else "DiPlay отказа картата")
+        show(if (bound) "Connecting to DiPlay…" else "DiPlay refused the map")
     }
 
     fun stop() {
@@ -131,7 +131,7 @@ class MapPanel(context: Context, private val onState: (text: String, live: Boole
                 if (!attached) return // the surface went away while DiPlay was answering
                 @Suppress("DEPRECATION")
                 val pkg = m.data.getParcelable<SurfaceControlViewHost.SurfacePackage>("surfacePackage")
-                    ?: return show("DiPlay не върна карта")
+                    ?: return show("DiPlay returned no map")
                 map.setChildSurfacePackage(pkg)
                 status.visibility = GONE // DiPlay draws its own "waiting" screen until CarPlay streams
                 stream(m.data.getBoolean("streamActive"))
@@ -141,9 +141,9 @@ class MapPanel(context: Context, private val onState: (text: String, live: Boole
                 attached = false
                 show(
                     when (m.data.getString("error")) {
-                        "disabled" -> "В DiPlay включи „Share the live map with other launchers“"
-                        "unsupported" -> "Тази версия на DiPlay не дава карта"
-                        else -> "Картата не тръгна · докосни за CarPlay"
+                        "disabled" -> "In DiPlay turn on “Share the live map with other launchers”"
+                        "unsupported" -> "This DiPlay version has no map to share"
+                        else -> "The map did not start · tap for CarPlay"
                     },
                 )
             }
@@ -152,7 +152,7 @@ class MapPanel(context: Context, private val onState: (text: String, live: Boole
 
     private fun stream(live: Boolean) {
         widget?.visibility = if (live) GONE else VISIBLE
-        onState(if (live) "Свързан · навигация" else "Чака iPhone", live)
+        onState(if (live) "Connected · navigation" else "Waiting for iPhone", live)
     }
 
     /** Binds DiPlay's widget once (needs: adb shell appwidget grantbind --package bg.autoos --user 0) and keeps its id. */

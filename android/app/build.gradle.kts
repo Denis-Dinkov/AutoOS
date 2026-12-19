@@ -14,8 +14,8 @@ android {
         // shortcut: target 28 keeps WifiManager.addNetwork/enableNetwork and BluetoothAdapter.enable working,
         // so Wi-Fi and Bluetooth are managed inside the launcher. Raise it only if a box refuses old targets.
         targetSdk = 28
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
     }
 
     buildTypes {

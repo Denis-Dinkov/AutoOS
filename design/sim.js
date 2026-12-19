@@ -11,8 +11,8 @@ const sim = (() => {
   let dtc = ['P0401'];
   const wifi = { current: null, networks: [
     { ssid: 'iPhone', level: 4, secure: true, hotspot: true },
-    { ssid: 'Дом_5G', level: 3, secure: true },
-    { ssid: 'Офис', level: 2, secure: true },
+    { ssid: 'Home_5G', level: 3, secure: true },
+    { ssid: 'Office', level: 2, secure: true },
     { ssid: 'Guest', level: 1, secure: false },
   ] };
   const bt = { scanning: false,
@@ -60,31 +60,31 @@ const sim = (() => {
       ['com.shihab.diplay', 'DiPlay', '#ef4444'], ['com.waze', 'Waze', '#38bdf8'],
       ['com.google.android.apps.maps', 'Maps', '#22c55e'], ['com.spotify.music', 'Spotify', '#16a34a'],
       ['com.google.android.youtube', 'YouTube', '#dc2626'], ['com.android.chrome', 'Chrome', '#f59e0b'],
-      ['com.ovz.carscanner', 'Car Scanner', '#14b8a6'], ['com.android.documentsui', 'Файлове', '#64748b'],
-      ['com.android.settings', 'Системни', '#475569'],
+      ['com.ovz.carscanner', 'Car Scanner', '#14b8a6'], ['com.android.documentsui', 'Files', '#64748b'],
+      ['com.android.settings', 'System', '#475569'],
     ].map(([pkg, label, color]) => ({ pkg, label, color })),
-    launch: pkg => emit('toast', `Стартиране на ${pkg}`),
-    openCarPlay: () => later(1300, () => emit('toast', 'CarPlay е отворен')),
+    launch: pkg => emit('toast', `Starting ${pkg}`),
+    openCarPlay: () => later(1300, () => emit('toast', 'CarPlay is open')),
     reconnectCarPlay: () => {
       emit('carplay', { connected: false, busy: true, mode: 'Wi-Fi', mapActive: false });
       later(1500, () => emit('carplay', { connected: true, mode: 'Wi-Fi', mapActive: true }));
     },
     obdSubscribe: ids => { subscribed = ids; },
     readDtc: () => later(700, () => emit('dtc', dtc.slice())),
-    clearDtc: () => later(900, () => { dtc = []; emit('dtc', []); emit('toast', 'Грешките са изтрити'); }),
+    clearDtc: () => later(900, () => { dtc = []; emit('dtc', []); emit('toast', 'Faults cleared'); }),
     wifiScan: () => later(1200, () => emit('wifi', structuredClone(wifi))),
     wifiConnect: ssid => later(1500, () => { wifi.current = ssid; emit('wifi', structuredClone(wifi));
-      if (ssid === 'iPhone') emit('net', { state: 'on', via: 'Wi-Fi hotspot на iPhone' }); }),
+      if (ssid === 'iPhone') emit('net', { state: 'on', via: 'Wi-Fi hotspot on iPhone' }); }),
     btScan: () => {
       bt.scanning = true; emit('bt', structuredClone(bt));
       later(2200, () => { bt.scanning = false;
-        bt.found = [{ addr: 'F0:99:B6:11:22:33', name: 'iPhone', type: 'phone' }, { addr: '5C:FB:7C:44:55:66', name: 'BT колонка', type: 'audio' }];
+        bt.found = [{ addr: 'F0:99:B6:11:22:33', name: 'iPhone', type: 'phone' }, { addr: '5C:FB:7C:44:55:66', name: 'BT speaker', type: 'audio' }];
         emit('bt', structuredClone(bt)); });
     },
     btPair: addr => {
       const d = bt.found.find(x => x.addr === addr); if (!d) return;
       d.state = 'pairing'; emit('bt', structuredClone(bt));
-      later(1800, () => { bt.found = bt.found.filter(x => x !== d); bt.paired.push({ ...d, state: 'paired' }); emit('bt', structuredClone(bt)); emit('toast', `Сдвоено: ${d.name}`); });
+      later(1800, () => { bt.found = bt.found.filter(x => x !== d); bt.paired.push({ ...d, state: 'paired' }); emit('bt', structuredClone(bt)); emit('toast', `Paired: ${d.name}`); });
     },
     phoneInternet: () => sim.wifiConnect('iPhone'),
     setMapRect: () => {}, setDim: () => {},

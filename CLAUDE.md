@@ -106,7 +106,7 @@ Swiping between CarPlay's icon pages, measured on the test box from the display'
 
 With no known network in range the box keeps scanning, and every scan takes the radio from the hotspot. Measured on the test box: about 55 fps without scans, 10–37 fps with stalls up to 1.7 s during them.
 
-Do this last, because it **ends the adb connection over Wi-Fi**. Tell the person that first. In AutoOS: Връзки → „Изключи Wi-Fi за колата“. The hotspot stops and returns by itself after about 20 seconds. If DiPlay then says "Car hotspot is off", press "Retry connection". „Wi-Fi е изключен“ on the same screen turns it back on.
+Do this last, because it **ends the adb connection over Wi-Fi**. Tell the person that first. In AutoOS: Connect → "Turn Wi-Fi off for the car". The hotspot stops and returns by itself after about 20 seconds. If DiPlay then says "Car hotspot is off", press "Retry connection". "Wi-Fi is off" on the same screen turns it back on.
 
 Android does not let an app switch Wi-Fi while the hotspot is up, which is why AutoOS restarts the hotspot and does not do this automatically each time CarPlay opens.
 
@@ -133,6 +133,6 @@ The release build is signed with the local debug key. An APK you build does not 
 ## Known problems
 
 - Map black or missing: check both map settings in step 4, then open and leave another AutoOS tab.
-- Hotspot error „код 5“: Wi-Fi was busy; AutoOS retries by itself.
+- Hotspot error "code 5": Wi-Fi was busy; AutoOS retries by itself.
 - `am start` of AutoOS from adb can create a second copy of its screen. Use `input keyevent HOME`.
 - The box restarts by itself in the car: suspect its power supply first.

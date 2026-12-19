@@ -88,7 +88,7 @@ class AppsView(private val a: HomeActivity) : ScrollView(a), Screen {
             val set = Prefs.sp.getStringSet("fav", emptySet())!!.toMutableSet()
             if (!set.remove(app.pkg)) set += app.pkg
             Prefs.sp.edit().putStringSet("fav", set).apply()
-            a.toast(if (app.pkg in set) "${app.label} е най-отгоре" else "${app.label} е откачено")
+            a.toast(if (app.pkg in set) "${app.label} is pinned to the top" else "${app.label} is unpinned")
             render()
             true
         }
@@ -134,7 +134,7 @@ class ConnView(private val a: HomeActivity) : LinearLayout(a), Screen {
                 BluetoothDevice.ACTION_BOND_STATE_CHANGED ->
                     if (d != null && i.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, -1) == BluetoothDevice.BOND_BONDED) {
                         found.remove(d.address)
-                        a.toast("Сдвоено: ${d.name ?: d.address}")
+                        a.toast("Paired: ${d.name ?: d.address}")
                     }
             }
             renderBt()
@@ -152,13 +152,13 @@ class ConnView(private val a: HomeActivity) : LinearLayout(a), Screen {
             a.row(
                 net.lp(0, WRAP, 1f),
                 apButton.lp(WRAP, 44.u, l = 8.u),
-                a.button("Wi-Fi настройки") { wifiSettings() }.lp(WRAP, 44.u, l = 8.u),
+                a.button("Wi-Fi settings") { wifiSettings() }.lp(WRAP, 44.u, l = 8.u),
             ).lp(MATCH, WRAP, b = 12.u),
         )
         addView(
             a.row(
-                card("Wi-Fi", "Сканирай", { scanWifi(true) }, wifiList).lp(0, MATCH, 1f),
-                card("Bluetooth", "Търси", { scanBt() }, btList).lp(0, MATCH, 1f, l = 12.u),
+                card("Wi-Fi", "Scan", { scanWifi(true) }, wifiList).lp(0, MATCH, 1f),
+                card("Bluetooth", "Search", { scanBt() }, btList).lp(0, MATCH, 1f, l = 12.u),
             ).lp(MATCH, 0, 1f),
         )
     }
@@ -190,11 +190,11 @@ class ConnView(private val a: HomeActivity) : LinearLayout(a), Screen {
     private fun paintNet(c: NetworkCapabilities?) {
         net.text = when {
             c == null || !c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ->
-                "Няма интернет · пусни Personal Hotspot на iPhone и го избери от Wi-Fi"
-            c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Интернет през Wi-Fi"
-            c.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH) -> "Интернет през Bluetooth"
-            c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Интернет през кабел"
-            else -> "Интернет"
+                "No internet · turn on Personal Hotspot on the iPhone and pick it under Wi-Fi"
+            c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Internet over Wi-Fi"
+            c.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH) -> "Internet over Bluetooth"
+            c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Internet over cable"
+            else -> "Internet"
         }
     }
 
@@ -202,14 +202,14 @@ class ConnView(private val a: HomeActivity) : LinearLayout(a), Screen {
     private fun wifiSettings() = a.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
     fun paintHotspot(on: Boolean) {
-        apButton.text = if (on) "Hotspot · вкл." else "Hotspot · изкл."
+        apButton.text = if (on) "Hotspot · on" else "Hotspot · off"
         apButton.setTextColor(if (on) T.accent else T.text)
     }
 
     @Suppress("DEPRECATION")
     private fun scanWifi(say: Boolean) {
         if (wm.isWifiEnabled) wm.startScan()
-        if (say) a.toast("Търсене на мрежи…")
+        if (say) a.toast("Looking for networks…")
     }
 
     private fun secure(r: ScanResult) = listOf("WEP", "PSK", "SAE", "EAP").any { it in r.capabilities }
@@ -219,22 +219,22 @@ class ConnView(private val a: HomeActivity) : LinearLayout(a), Screen {
         if (!shown) return
         wifiList.removeAllViews()
         if (!wm.isWifiEnabled) {
-            wifiList.addView(a.item(R.drawable.ic_wifi, "Wi-Fi е изключен", "Докосни за включване") { Hotspot.setWifi(a, true) })
+            wifiList.addView(a.item(R.drawable.ic_wifi, "Wi-Fi is off", "Tap to turn on") { Hotspot.setWifi(a, true) })
             return
         }
         // With no known network in range (in the car) the box keeps scanning, and each scan stalls CarPlay's video.
-        wifiList.addView(a.item(R.drawable.ic_wifi, "Изключи Wi-Fi за колата", "CarPlay е по-плавен · hotspot-ът остава") { Hotspot.setWifi(a, false) })
+        wifiList.addView(a.item(R.drawable.ic_wifi, "Turn Wi-Fi off for the car", "Smoother CarPlay · the hotspot stays on") { Hotspot.setWifi(a, false) })
         val cur = wm.connectionInfo?.ssid?.removeSurrounding("\"")
         val nets = wm.scanResults.filter { it.SSID.isNotBlank() }.groupBy { it.SSID }.map { (_, v) -> v.maxBy { it.level } }
             .sortedWith(compareBy({ it.SSID != cur }, { -it.level }))
         if (nets.isEmpty()) {
-            wifiList.addView(a.text("Няма намерени мрежи. Провери разрешението за локация.", 13, T.muted).apply { maxLines = 3 }.lp(MATCH, WRAP, t = 4.u))
+            wifiList.addView(a.text("No networks found. Check the location permission.", 13, T.muted).apply { maxLines = 3 }.lp(MATCH, WRAP, t = 4.u))
         }
         for (r in nets) {
             val on = r.SSID == cur
             val bars = "▂▄▆█".take(WifiManager.calculateSignalLevel(r.level, 4) + 1)
-            val kind = when { on -> "Свързан"; secure(r) -> "Защитена"; else -> "Отворена" }
-            val phone = if (Regex("iphone|android|galaxy|pixel", RegexOption.IGNORE_CASE).containsMatchIn(r.SSID)) " · телефон" else ""
+            val kind = when { on -> "Connected"; secure(r) -> "Secured"; else -> "Open" }
+            val phone = if (Regex("iphone|android|galaxy|pixel", RegexOption.IGNORE_CASE).containsMatchIn(r.SSID)) " · phone" else ""
             wifiList.addView(a.item(R.drawable.ic_wifi, r.SSID, "$kind$phone  $bars", on) { if (!on) connect(r, null) }.apply {
                 setOnLongClickListener { askPassword(r); true } // a changed password
             })
@@ -254,7 +254,7 @@ class ConnView(private val a: HomeActivity) : LinearLayout(a), Screen {
             if (pass == null) allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE) else preSharedKey = "\"$pass\""
         })
         if (id == -1) {
-            a.toast("Не се получи · отварям настройките за Wi-Fi")
+            a.toast("Failed · opening the Wi-Fi settings")
             return wifiSettings()
         }
         join(id, r.SSID)
@@ -265,14 +265,14 @@ class ConnView(private val a: HomeActivity) : LinearLayout(a), Screen {
         wm.disconnect()
         wm.enableNetwork(id, true)
         wm.reconnect()
-        a.toast("Свързване с $ssid…")
+        a.toast("Connecting to $ssid…")
     }
 
     private fun askPassword(r: ScanResult) {
         val field = EditText(a).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             imeOptions = EditorInfo.IME_ACTION_DONE
-            hint = "Парола"
+            hint = "Password"
             setTextColor(T.text)
             setHintTextColor(T.muted)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, 18.u.toFloat())
@@ -280,11 +280,11 @@ class ConnView(private val a: HomeActivity) : LinearLayout(a), Screen {
             pad(14, 12)
         }
         val go = {
-            if (field.text.length < 8) a.toast("Паролата е поне 8 знака")
+            if (field.text.length < 8) a.toast("The password has at least 8 characters")
             else { a.closeSheet(); connect(r, field.text.toString()) }
         }
         field.setOnEditorActionListener { _, _, _ -> go(); true }
-        a.openSheet(r.SSID, a.col(field.lp(MATCH, WRAP), a.button("Свържи", filled = true) { go() }.lp(MATCH, 52.u, t = 12.u)), field)
+        a.openSheet(r.SSID, a.col(field.lp(MATCH, WRAP), a.button("Connect", filled = true) { go() }.lp(MATCH, 52.u, t = 12.u)), field)
         field.post {
             field.requestFocus()
             a.getSystemService(InputMethodManager::class.java).showSoftInput(field, 0)
@@ -293,7 +293,7 @@ class ConnView(private val a: HomeActivity) : LinearLayout(a), Screen {
 
     // ---------- Bluetooth ----------
     private fun scanBt() {
-        val bt = adapter?.takeIf { it.isEnabled } ?: return a.toast("Bluetooth е изключен")
+        val bt = adapter?.takeIf { it.isEnabled } ?: return a.toast("Bluetooth is off")
         found.clear()
         bt.startDiscovery()
     }
@@ -302,24 +302,24 @@ class ConnView(private val a: HomeActivity) : LinearLayout(a), Screen {
     private fun renderBt() {
         if (!shown) return
         btList.removeAllViews()
-        val bt = adapter ?: return btList.addView(a.text("Боксът няма Bluetooth", 14, T.muted))
+        val bt = adapter ?: return btList.addView(a.text("This box has no Bluetooth", 14, T.muted))
         if (!bt.isEnabled) {
-            btList.addView(a.item(R.drawable.ic_bt, "Bluetooth е изключен", "Докосни за включване") { bt.enable() })
+            btList.addView(a.item(R.drawable.ic_bt, "Bluetooth is off", "Tap to turn on") { bt.enable() })
             return
         }
         val obd = Elm.device()?.address
-        btList.addView(a.section("Сдвоени"))
+        btList.addView(a.section("Paired"))
         for (d in bt.bondedDevices.sortedBy { it.address != obd }) {
             val isObd = d.address == obd
-            btList.addView(a.item(R.drawable.ic_bt, d.name ?: d.address, if (isObd) "OBD адаптер" else "Сдвоено", isObd) {
-                a.toast(if (isObd) Elm.status else "Задръж, за да стане OBD адаптер")
+            btList.addView(a.item(R.drawable.ic_bt, d.name ?: d.address, if (isObd) "OBD adapter" else "Paired", isObd) {
+                a.toast(if (isObd) Elm.status else "Hold to make it the OBD adapter")
             }.apply { setOnLongClickListener { useForObd(d); true } })
         }
-        btList.addView(a.section(if (scanning) "Налични · търсене…" else "Налични"))
+        btList.addView(a.section(if (scanning) "Available · searching…" else "Available"))
         val list = found.values.filter { it.bondState != BluetoothDevice.BOND_BONDED }
-        if (list.isEmpty() && !scanning) btList.addView(a.text("Натисни „Търси“", 13, T.muted))
+        if (list.isEmpty() && !scanning) btList.addView(a.text("Press “Search”", 13, T.muted))
         for (d in list) {
-            val sub = if (d.bondState == BluetoothDevice.BOND_BONDING) "Сдвояване…" else "Докосни за сдвояване"
+            val sub = if (d.bondState == BluetoothDevice.BOND_BONDING) "Pairing…" else "Tap to pair"
             btList.addView(a.item(R.drawable.ic_bt, d.name ?: d.address, sub) { bt.cancelDiscovery(); d.createBond() })
         }
     }
@@ -328,7 +328,7 @@ class ConnView(private val a: HomeActivity) : LinearLayout(a), Screen {
         Prefs.sp.edit().putString("obdAddr", d.address).apply()
         Elm.address = d.address
         Elm.reconnect()
-        a.toast("OBD адаптер: ${d.name ?: d.address}")
+        a.toast("OBD adapter: ${d.name ?: d.address}")
         renderBt()
     }
 }
@@ -344,10 +344,10 @@ class SettingsView(private val a: HomeActivity) : ScrollView(a), Screen {
 
     override fun onShow() {
         body.removeAllViews()
-        body.addView(pair(slider("Яркост · ден", "dayPct", 100), slider("Яркост · нощ", "nightPct", 30)))
-        body.addView(pair(nightHours(), toggle("Автоматично по часовник", "Нощ в избраните часове", "auto", true) { a.applyBrightness() }))
-        body.addView(pair(toggle("Светла тема", "За силно слънце", "light", false) { a.recreate() }, accents()))
-        body.addView(pair(overlayCard(), toggle("Hotspot автоматично", "При всяко връщане в лаунчера", "autoAp", true) {}))
+        body.addView(pair(slider("Brightness · day", "dayPct", 100), slider("Brightness · night", "nightPct", 30)))
+        body.addView(pair(nightHours(), toggle("Automatic by the clock", "Night during the chosen hours", "auto", true) { a.applyBrightness() }))
+        body.addView(pair(toggle("Light theme", "For strong sun", "light", false) { a.recreate() }, accents()))
+        body.addView(pair(overlayCard(), toggle("Automatic hotspot", "Each time you return to the launcher", "autoAp", true) {}))
         body.addView(pair(homeCard(), systemCard()))
     }
 
@@ -396,7 +396,7 @@ class SettingsView(private val a: HomeActivity) : ScrollView(a), Screen {
                 }, m / 60, m % 60, true).show()
             }
         }
-        return card(title("Нощен режим"), a.row(pick("nightStart", 18 * 60, "от").lp(0, 44.u, 1f, r = 8.u), pick("nightEnd", 7 * 60, "до").lp(0, 44.u, 1f)).lp(MATCH, WRAP, t = 10.u))
+        return card(title("Night mode"), a.row(pick("nightStart", 18 * 60, "from").lp(0, 44.u, 1f, r = 8.u), pick("nightEnd", 7 * 60, "to").lp(0, 44.u, 1f)).lp(MATCH, WRAP, t = 10.u))
     }
 
     private fun toggle(name: String, sub: String, key: String, def: Boolean, after: () -> Unit): View {
@@ -417,7 +417,7 @@ class SettingsView(private val a: HomeActivity) : ScrollView(a), Screen {
         }
     }
 
-    private fun accents() = card(title("Акцентен цвят"), a.row(*T.ACCENTS.map { c ->
+    private fun accents() = card(title("Accent color"), a.row(*T.ACCENTS.map { c ->
         View(a).apply {
             pressable(22, {
                 GradientDrawable().apply {
@@ -434,26 +434,26 @@ class SettingsView(private val a: HomeActivity) : ScrollView(a), Screen {
 
     private fun overlayCard(): View {
         val ok = Settings.canDrawOverlays(a)
-        return card(title("Нощ и върху CarPlay"), a.text(if (ok) "Разрешено" else "Докосни, за да разрешиш", 12, if (ok) T.OK else T.muted).lp(t = 3.u)).apply {
+        return card(title("Night dimming over CarPlay"), a.text(if (ok) "Allowed" else "Tap to allow", 12, if (ok) T.OK else T.muted).lp(t = 3.u)).apply {
             pressable(16) {
-                if (Settings.canDrawOverlays(a)) return@pressable a.toast("Вече е разрешено")
+                if (Settings.canDrawOverlays(a)) return@pressable a.toast("Already allowed")
                 val i = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${a.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                if (runCatching { a.startActivity(i) }.isFailure) a.toast("Няма такъв екран · adb shell appops set bg.autoos SYSTEM_ALERT_WINDOW allow")
+                if (runCatching { a.startActivity(i) }.isFailure) a.toast("No such screen · adb shell appops set bg.autoos SYSTEM_ALERT_WINDOW allow")
             }
         }
     }
 
-    private fun homeCard() = card(title("Начален екран"), a.text("Направи AutoOS основен", 12, T.muted).lp(t = 3.u)).apply {
+    private fun homeCard() = card(title("Home screen"), a.text("Make AutoOS the default", 12, T.muted).lp(t = 3.u)).apply {
         pressable(16) {
             val i = Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             if (runCatching { a.startActivity(i) }.isFailure) a.toast("adb shell cmd package set-home-activity bg.autoos/.HomeActivity")
         }
     }
 
-    private fun systemCard() = card(title("Системни настройки"), a.text("Мрежа, звук, дата, приложения", 12, T.muted).lp(t = 3.u)).apply {
+    private fun systemCard() = card(title("System settings"), a.text("Network, sound, date, apps", 12, T.muted).lp(t = 3.u)).apply {
         pressable(16) {
             val i = Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            if (runCatching { a.startActivity(i) }.isFailure) a.toast("Няма екран за настройки")
+            if (runCatching { a.startActivity(i) }.isFailure) a.toast("No settings screen")
         }
     }
 }

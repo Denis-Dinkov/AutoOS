@@ -20,18 +20,18 @@ class Pid(
 }
 
 val PIDS: Map<String, Pid> = listOf(
-    Pid("coolant", "Антифриз", "0105", "°C", 0f, 130f, 0, null, 0x05, slow = true, warn = { it >= 105 }, crit = { it >= 112 }),
-    Pid("battery", "Акумулатор", "ATRV", "V", 11f, 15f, 1, 0xFF34D399.toInt(), null, slow = true,
+    Pid("coolant", "Coolant", "0105", "°C", 0f, 130f, 0, null, 0x05, slow = true, warn = { it >= 105 }, crit = { it >= 112 }),
+    Pid("battery", "Battery", "ATRV", "V", 11f, 15f, 1, 0xFF34D399.toInt(), null, slow = true,
         warn = { it < 12.2f || it > 14.8f }, crit = { it < 11.8f }),
     // Boost = MAP (010B) − barometric (0133), in bar.
-    Pid("boost", "Буст", "0B−33", "bar", 0f, 1.6f, 2, 0xFF38BDF8.toInt(), 0x0B, warn = { it > 1.35f }, crit = { it > 1.5f }),
-    Pid("iat", "Въздух IAT", "010F", "°C", -20f, 80f, 0, 0xFF22D3EE.toInt(), 0x0F, slow = true, warn = { it > 55 }),
-    Pid("rpm", "Обороти", "010C", "rpm", 0f, 5000f, 0, 0xFFF59E0B.toInt(), 0x0C, warn = { it > 4300 }),
-    Pid("load", "Натоварване", "0104", "%", 0f, 100f, 0, 0xFFA78BFA.toInt(), 0x04),
+    Pid("boost", "Boost", "0B−33", "bar", 0f, 1.6f, 2, 0xFF38BDF8.toInt(), 0x0B, warn = { it > 1.35f }, crit = { it > 1.5f }),
+    Pid("iat", "Intake air", "010F", "°C", -20f, 80f, 0, 0xFF22D3EE.toInt(), 0x0F, slow = true, warn = { it > 55 }),
+    Pid("rpm", "Engine speed", "010C", "rpm", 0f, 5000f, 0, 0xFFF59E0B.toInt(), 0x0C, warn = { it > 4300 }),
+    Pid("load", "Engine load", "0104", "%", 0f, 100f, 0, 0xFFA78BFA.toInt(), 0x04),
     Pid("maf", "MAF", "0110", "g/s", 0f, 200f, 1, 0xFF818CF8.toInt(), 0x10),
-    Pid("speed", "Скорост", "010D", "km/h", 0f, 240f, 0, 0xFFE5E7EB.toInt(), 0x0D),
-    Pid("pedal", "Педал газ", "0149", "%", 0f, 100f, 0, 0xFFC084FC.toInt(), 0x49),
-    Pid("runtime", "Време работа", "011F", "", 0f, 3600f, 0, 0xFF9CA3AF.toInt(), 0x1F, slow = true),
+    Pid("speed", "Speed", "010D", "km/h", 0f, 240f, 0, 0xFFE5E7EB.toInt(), 0x0D),
+    Pid("pedal", "Accelerator", "0149", "%", 0f, 100f, 0, 0xFFC084FC.toInt(), 0x49),
+    Pid("runtime", "Run time", "011F", "", 0f, 3600f, 0, 0xFF9CA3AF.toInt(), 0x1F, slow = true),
 ).associateBy { it.id }
 
 /** Parses ELM327 replies (echo off, headers off, as [ElmClient] sets the adapter up). */
@@ -95,10 +95,10 @@ object Obd {
     }
 
     val DTC_TEXT = mapOf(
-        "P0101" to "MAF сензор – извън диапазона", "P0102" to "MAF сензор – нисък сигнал",
-        "P0105" to "MAP сензор – верига", "P0234" to "Свръхналягане на турбото",
-        "P0299" to "Ниско налягане на турбото", "P0335" to "Сензор колянов вал – верига",
-        "P0380" to "Подгревни свещи – верига A", "P0401" to "EGR – недостатъчен поток",
-        "P0403" to "EGR клапан – верига", "P0670" to "Подгревни свещи – модул/верига",
+        "P0101" to "MAF sensor – out of range", "P0102" to "MAF sensor – low signal",
+        "P0105" to "MAP sensor – circuit", "P0234" to "Turbo overboost",
+        "P0299" to "Turbo underboost", "P0335" to "Crankshaft sensor – circuit",
+        "P0380" to "Glow plugs – circuit A", "P0401" to "EGR – insufficient flow",
+        "P0403" to "EGR valve – circuit", "P0670" to "Glow plugs – module/circuit",
     )
 }

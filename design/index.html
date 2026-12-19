@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="bg">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>AutoOS — дизайн 800×480</title>
+  <title>AutoOS — design 800×480</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,7 +15,7 @@
 
   <div id="launch">
     <div class="spin"></div>
-    <div class="h1">Стартиране на CarPlay…</div>
+    <div class="h1">Starting CarPlay…</div>
     <div class="muted" id="launch-sub">DiPlay · iPhone</div>
   </div>
 
@@ -23,12 +23,12 @@
   <aside class="dock">
     <div>
       <div id="clock" class="dock-clock">--:--</div>
-      <div class="dock-sub"><span id="dock-dot" class="dot"></span><span id="dock-mode">ДЕН</span></div>
+      <div class="dock-sub"><span id="dock-dot" class="dot"></span><span id="dock-mode">DAY</span></div>
     </div>
     <nav>
-      <button class="dock-btn pressable active" data-view="home" aria-label="Начало">
+      <button class="dock-btn pressable active" data-view="home" aria-label="Home">
         <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
-        <span>Начало</span>
+        <span>Home</span>
       </button>
       <button class="dock-btn pressable" data-action="carplay" aria-label="CarPlay">
         <span id="dock-cp-dot" class="dot off dock-badge"></span>
@@ -40,17 +40,17 @@
         <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l4-4M5.6 18.4A9 9 0 1118.4 18.4"/><circle cx="12" cy="14" r="1.5" fill="currentColor"/></svg>
         <span>OBD</span>
       </button>
-      <button class="dock-btn pressable" data-view="apps" aria-label="Приложения">
+      <button class="dock-btn pressable" data-view="apps" aria-label="Apps">
         <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>
         <span>Apps</span>
       </button>
-      <button class="dock-btn pressable" data-view="conn" aria-label="Връзки">
+      <button class="dock-btn pressable" data-view="conn" aria-label="Connect">
         <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.5 9a14 14 0 0119 0M5.5 12.5a9.5 9.5 0 0113 0M8.7 16a5 5 0 016.6 0"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor"/></svg>
-        <span>Връзки</span>
+        <span>Connect</span>
       </button>
-      <button class="dock-btn pressable" data-view="settings" aria-label="Настройки">
+      <button class="dock-btn pressable" data-view="settings" aria-label="Settings">
         <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-        <span>Настр.</span>
+        <span>Settings</span>
       </button>
     </nav>
     <div class="muted" style="font-size:11px;font-weight:800">AutoOS</div>
@@ -63,7 +63,7 @@
         <div class="card hero">
           <div class="hero-glow"></div>
           <div class="hero-top">
-            <span class="chip"><span id="cp-dot" class="dot off"></span><span id="cp-status">Изчакване на iPhone</span></span>
+            <span class="chip"><span id="cp-dot" class="dot off"></span><span id="cp-status">Waiting for iPhone</span></span>
             <span id="cp-mode" class="badge">Wi-Fi</span>
           </div>
           <!-- On the head unit DiPlay's live map (SurfaceView) is placed exactly over this slot. -->
@@ -87,16 +87,16 @@
               </svg>
               <div class="nav-chip">
                 <svg width="26" height="26" fill="none" stroke="#fff" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 20V11a3 3 0 013-3h8m-3-3l3 3-3 3"/></svg>
-                <div><b>300 м</b><br><span>бул. България</span></div>
+                <div><b>300 m</b><br><span>Main Street</span></div>
               </div>
-              <div class="eta-chip">14:52 · 12 км</div>
+              <div class="eta-chip">14:52 · 12 km</div>
             </div>
           </div>
           <div class="hero-actions">
             <button class="btn btn-primary pressable" data-action="carplay">
-              <svg fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Отвори CarPlay
+              <svg fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Open CarPlay
             </button>
-            <button class="btn btn-icon pressable" data-action="reconnect" aria-label="Презареди връзката">
+            <button class="btn btn-icon pressable" data-action="reconnect" aria-label="Reconnect">
               <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
             </button>
           </div>
@@ -114,8 +114,8 @@
         <div class="card obd-bar">
           <span id="elm-dot" class="dot busy"></span>
           <div class="grow">
-            <div id="elm-text" style="font-size:15px;font-weight:800">ELM327 · свързване…</div>
-            <div class="muted" style="font-size:12px;font-weight:600">Докосни плочка, за да смениш стойността</div>
+            <div id="elm-text" style="font-size:15px;font-weight:800">ELM327 · connecting…</div>
+            <div class="muted" style="font-size:12px;font-weight:600">Tap a tile to change its value</div>
           </div>
           <button id="obd-dtc" class="pill-btn pressable" data-action="dtc"></button>
         </div>
@@ -127,8 +127,8 @@
     <section id="view-apps" class="view">
       <div class="col">
         <div class="row" style="align-items:baseline;justify-content:space-between;padding:0 2px">
-          <div class="h1">Приложения</div>
-          <div class="muted small" style="font-weight:600">Задръж за любими</div>
+          <div class="h1">Apps</div>
+          <div class="muted small" style="font-weight:600">Hold to pin</div>
         </div>
         <div id="apps" class="apps"></div>
       </div>
@@ -140,17 +140,17 @@
         <div class="card net">
           <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2" stroke-linecap="round"/></svg>
           <div class="grow">
-            <div style="font-size:16px;font-weight:800">Интернет от телефона</div>
-            <div id="net-text" class="muted small" style="font-weight:600">Няма връзка</div>
+            <div style="font-size:16px;font-weight:800">Internet from the phone</div>
+            <div id="net-text" class="muted small" style="font-weight:600">No connection</div>
           </div>
-          <button id="net-btn" class="btn btn-sm btn-primary pressable" data-action="tether">Свържи към iPhone</button>
+          <button id="net-btn" class="btn btn-sm btn-primary pressable" data-action="tether">Connect to iPhone</button>
         </div>
         <div class="conn">
           <div class="card conn-col">
             <div class="conn-head">
               <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M2.5 9a14 14 0 0119 0M5.5 12.5a9.5 9.5 0 0113 0M8.7 16a5 5 0 016.6 0"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor"/></svg>
               <div class="h2 grow">Wi-Fi</div>
-              <button class="btn btn-sm pressable" data-action="wifi-scan">Търси</button>
+              <button class="btn btn-sm pressable" data-action="wifi-scan">Search</button>
             </div>
             <div id="wifi-list" class="list"></div>
           </div>
@@ -158,7 +158,7 @@
             <div class="conn-head">
               <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>
               <div class="h2 grow">Bluetooth</div>
-              <button class="btn btn-sm pressable" data-action="bt-scan">Търси</button>
+              <button class="btn btn-sm pressable" data-action="bt-scan">Search</button>
             </div>
             <div id="bt-list" class="list"></div>
           </div>
@@ -170,41 +170,41 @@
     <section id="view-settings" class="view">
       <div class="col">
         <div class="row" style="align-items:center;justify-content:space-between;padding:0 2px">
-          <div class="h1">Настройки</div>
-          <span id="bright-pill" class="badge">Ден · 100%</span>
+          <div class="h1">Settings</div>
+          <span id="bright-pill" class="badge">Day · 100%</span>
         </div>
         <div class="row">
           <div class="card set" style="flex:1">
-            <div class="set-row"><span class="set-t">Яркост през деня</span><span id="day-val" class="set-v">100%</span></div>
+            <div class="set-row"><span class="set-t">Brightness · day</span><span id="day-val" class="set-v">100%</span></div>
             <input id="day-slider" type="range" min="10" max="100" step="5">
           </div>
           <div class="card set" style="flex:1">
-            <div class="set-row"><span class="set-t">Яркост през нощта</span><span id="night-val" class="set-v">30%</span></div>
+            <div class="set-row"><span class="set-t">Brightness · night</span><span id="night-val" class="set-v">30%</span></div>
             <input id="night-slider" type="range" min="5" max="100" step="5">
           </div>
         </div>
         <div class="card set">
           <div class="set-row">
             <div class="row" style="align-items:center;gap:10px">
-              <span class="set-t">Нощ от</span><input id="night-start" type="time">
-              <span class="set-t">до</span><input id="night-end" type="time">
+              <span class="set-t">Night from</span><input id="night-start" type="time">
+              <span class="set-t">to</span><input id="night-end" type="time">
             </div>
             <div class="row" style="align-items:center;gap:12px">
-              <span class="set-t">Автоматично</span>
-              <button id="auto-toggle" class="toggle pressable" data-action="auto" aria-label="Автоматична яркост"></button>
+              <span class="set-t">Automatic</span>
+              <button id="auto-toggle" class="toggle pressable" data-action="auto" aria-label="Automatic brightness"></button>
             </div>
           </div>
         </div>
         <div class="row">
           <div class="card set" style="flex:1;justify-content:center">
             <div class="set-row">
-              <div><div class="set-t">Светла тема</div><div id="theme-label" class="muted small">Изключена</div></div>
-              <button id="theme-toggle" class="toggle pressable" data-action="theme" aria-label="Светла тема"></button>
+              <div><div class="set-t">Light theme</div><div id="theme-label" class="muted small">Off</div></div>
+              <button id="theme-toggle" class="toggle pressable" data-action="theme" aria-label="Light theme"></button>
             </div>
           </div>
           <div class="card set" style="flex:1;justify-content:center">
             <div class="set-row">
-              <span class="set-t">Акцент</span>
+              <span class="set-t">Accent</span>
               <div id="swatches" class="row" style="gap:10px"></div>
             </div>
           </div>
@@ -217,7 +217,7 @@
   <div id="sheet" class="sheet" role="dialog" aria-modal="true">
     <div class="sheet-head">
       <div id="sheet-title" class="h2"></div>
-      <button class="btn btn-sm pressable" data-action="sheet-close">Затвори</button>
+      <button class="btn btn-sm pressable" data-action="sheet-close">Close</button>
     </div>
     <div id="sheet-body" class="sheet-body"></div>
   </div>

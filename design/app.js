@@ -5,25 +5,25 @@ const bridge = sim; // native launcher: same API, real data
 
 // Generic OBD-II PIDs that a 2006 EDC16 (BLB) can answer. Boost = MAP(010B) − baro(0133).
 const PIDS = {
-  coolant: { label: 'Антифриз', code: '0105', unit: '°C', min: 0, max: 130, dp: 0, color: 'var(--accent)', warn: v => v >= 105, crit: v => v >= 112 },
-  battery: { label: 'Акумулатор', code: 'ATRV', unit: 'V', min: 11, max: 15, dp: 1, color: '#34d399', warn: v => v < 12.2 || v > 14.8, crit: v => v < 11.8 },
-  boost:   { label: 'Буст', code: '0B−33', unit: 'bar', min: 0, max: 1.6, dp: 2, color: '#38bdf8', warn: v => v > 1.35, crit: v => v > 1.5 },
-  iat:     { label: 'Въздух IAT', code: '010F', unit: '°C', min: -20, max: 80, dp: 0, color: '#22d3ee', warn: v => v > 55 },
-  rpm:     { label: 'Обороти', code: '010C', unit: 'rpm', min: 0, max: 5000, dp: 0, color: '#f59e0b', warn: v => v > 4300 },
-  load:    { label: 'Натоварване', code: '0104', unit: '%', min: 0, max: 100, dp: 0, color: '#a78bfa' },
+  coolant: { label: 'Coolant', code: '0105', unit: '°C', min: 0, max: 130, dp: 0, color: 'var(--accent)', warn: v => v >= 105, crit: v => v >= 112 },
+  battery: { label: 'Battery', code: 'ATRV', unit: 'V', min: 11, max: 15, dp: 1, color: '#34d399', warn: v => v < 12.2 || v > 14.8, crit: v => v < 11.8 },
+  boost:   { label: 'Boost', code: '0B−33', unit: 'bar', min: 0, max: 1.6, dp: 2, color: '#38bdf8', warn: v => v > 1.35, crit: v => v > 1.5 },
+  iat:     { label: 'Intake air', code: '010F', unit: '°C', min: -20, max: 80, dp: 0, color: '#22d3ee', warn: v => v > 55 },
+  rpm:     { label: 'Engine speed', code: '010C', unit: 'rpm', min: 0, max: 5000, dp: 0, color: '#f59e0b', warn: v => v > 4300 },
+  load:    { label: 'Engine load', code: '0104', unit: '%', min: 0, max: 100, dp: 0, color: '#a78bfa' },
   maf:     { label: 'MAF', code: '0110', unit: 'g/s', min: 0, max: 200, dp: 1, color: '#818cf8' },
-  speed:   { label: 'Скорост', code: '010D', unit: 'km/h', min: 0, max: 240, dp: 0, color: '#e5e7eb' },
-  pedal:   { label: 'Педал газ', code: '0149', unit: '%', min: 0, max: 100, dp: 0, color: '#c084fc' },
-  runtime: { label: 'Време работа', code: '011F', unit: '', min: 0, max: 3600, dp: 0, color: '#9ca3af',
+  speed:   { label: 'Speed', code: '010D', unit: 'km/h', min: 0, max: 240, dp: 0, color: '#e5e7eb' },
+  pedal:   { label: 'Accelerator', code: '0149', unit: '%', min: 0, max: 100, dp: 0, color: '#c084fc' },
+  runtime: { label: 'Run time', code: '011F', unit: '', min: 0, max: 3600, dp: 0, color: '#9ca3af',
              fmt: v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}` },
 };
 const DTC_TEXT = {
-  P0101: 'MAF сензор – извън диапазона', P0102: 'MAF сензор – нисък сигнал', P0105: 'MAP сензор – верига',
-  P0234: 'Свръхналягане на турбото', P0299: 'Ниско налягане на турбото', P0335: 'Сензор колянов вал – верига',
-  P0380: 'Подгревни свещи – верига A', P0401: 'EGR – недостатъчен поток', P0403: 'EGR клапан – верига',
-  P0670: 'Подгревни свещи – модул/верига',
+  P0101: 'MAF sensor – out of range', P0102: 'MAF sensor – low signal', P0105: 'MAP sensor – circuit',
+  P0234: 'Turbo overboost', P0299: 'Turbo underboost', P0335: 'Crankshaft sensor – circuit',
+  P0380: 'Glow plugs – circuit A', P0401: 'EGR – insufficient flow', P0403: 'EGR valve – circuit',
+  P0670: 'Glow plugs – module/circuit',
 };
-const ACCENTS = [['#ef4444', 'Audi червено'], ['#38bdf8', 'Ледено синьо'], ['#f59e0b', 'Кехлибарено'], ['#10b981', 'Изумрудено']];
+const ACCENTS = [['#ef4444', 'Audi red'], ['#38bdf8', 'Ice blue'], ['#f59e0b', 'Amber'], ['#10b981', 'Emerald']];
 
 const DEFAULTS = {
   home: ['coolant', 'battery', 'boost', 'iat'], obd: ['coolant', 'battery', 'boost', 'iat', 'rpm', 'load'],
@@ -107,7 +107,7 @@ bridge.on('supported', ids => { state.supported = ids; renderTiles(); });
 bridge.on('obdStatus', s => {
   const ok = s.state === 'connected';
   $('#elm-dot').className = `dot ${ok ? '' : s.state === 'connecting' ? 'busy' : 'off'}`;
-  $('#elm-text').textContent = ok ? `ELM327 · ${s.protocol}` : s.state === 'connecting' ? 'ELM327 · свързване…' : 'ELM327 · няма връзка';
+  $('#elm-text').textContent = ok ? `ELM327 · ${s.protocol}` : s.state === 'connecting' ? 'ELM327 · connecting…' : 'ELM327 · no connection';
   updateDtcUi(ok);
 });
 
@@ -117,15 +117,15 @@ function openPicker(slot) {
   const opts = Object.entries(PIDS).map(([id, p]) => {
     const ok = !state.supported || state.supported.includes(id);
     return `<button class="opt pressable ${id === cur ? 'sel' : ''}" data-pick="${id}" ${ok ? '' : 'disabled'}>
-      <b>${p.label}</b><span>${ok ? `${p.code}${p.unit ? ' · ' + p.unit : ''}` : 'не се поддържа'}</span></button>`;
+      <b>${p.label}</b><span>${ok ? `${p.code}${p.unit ? ' · ' + p.unit : ''}` : 'not supported'}</span></button>`;
   }).join('');
-  openSheet(where === 'home' ? 'Стойност за Начало' : 'Стойност за OBD плочка', `<div class="opts">${opts}</div>`, { slot });
+  openSheet(where === 'home' ? 'Value for Home' : 'Value for OBD tile', `<div class="opts">${opts}</div>`, { slot });
 }
 function pick(id) {
   const [where, i] = state.sheet.slot.split(':');
   prefs[where][i] = id; save();
   closeSheet(); renderTiles(); subscribe();
-  toast(`Показва: ${PIDS[id].label}`);
+  toast(`Showing: ${PIDS[id].label}`);
 }
 
 // ---------- DTC ----------
@@ -134,25 +134,25 @@ function updateDtcUi(connected = true) {
   const home = $('#home-dtc'), pill = $('#obd-dtc');
   home.classList.toggle('has', n > 0);
   home.innerHTML = n
-    ? `<span class="dot warn"></span><span class="grow">${n === 1 ? '1 грешка' : `${n} грешки`} · ${state.dtc[0]}</span><span class="small">Виж ›</span>`
-    : `<span class="dot"></span><span class="grow">Няма грешки</span><span class="small muted">OBD ›</span>`;
+    ? `<span class="dot warn"></span><span class="grow">${n === 1 ? '1 fault' : `${n} faults`} · ${state.dtc[0]}</span><span class="small">View ›</span>`
+    : `<span class="dot"></span><span class="grow">No faults</span><span class="small muted">OBD ›</span>`;
   pill.className = `pill-btn pressable ${n ? 'has' : 'ok'}`;
-  pill.textContent = n ? `▲ ${n} ${n === 1 ? 'грешка' : 'грешки'}` : '● Няма грешки';
+  pill.textContent = n ? `▲ ${n} ${n === 1 ? 'fault' : 'faults'}` : '● No faults';
   $('#dock-obd-dot').className = `dot dock-badge ${!connected ? 'off' : n ? 'warn' : ''}`;
   $('#dock-dot').className = `dot ${n ? 'warn' : ''}`;
   if (state.sheet?.kind === 'dtc') renderDtcList();
 }
 function renderDtcList() {
   $('#dtc-list').innerHTML = state.dtc.length
-    ? state.dtc.map(c => `<div class="dtc-item"><b>${c}</b><span style="font-weight:700">${DTC_TEXT[c] || 'Неизвестен код – провери с VCDS'}</span></div>`).join('')
-    : '<div class="dtc-item" style="background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.35)"><b style="color:var(--ok)">✓</b><span style="font-weight:700">Няма записани грешки</span></div>';
+    ? state.dtc.map(c => `<div class="dtc-item"><b>${c}</b><span style="font-weight:700">${DTC_TEXT[c] || 'Unknown · check with VCDS'}</span></div>`).join('')
+    : '<div class="dtc-item" style="background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.35)"><b style="color:var(--ok)">✓</b><span style="font-weight:700">No stored faults</span></div>';
   $('#dtc-clear').disabled = !state.dtc.length;
 }
 function openDtc() {
-  openSheet('Грешки в двигателя', `<div id="dtc-list"><div class="muted">Четене…</div></div>
+  openSheet('Engine faults', `<div id="dtc-list"><div class="muted">Reading…</div></div>
     <div class="row" style="align-items:center;margin-top:6px">
-      <button id="dtc-clear" class="btn btn-danger pressable" data-action="dtc-clear">Изтрий грешките</button>
-      <span class="muted small" style="font-weight:600">Изтриването нулира и готовността на системите (readiness).</span>
+      <button id="dtc-clear" class="btn btn-danger pressable" data-action="dtc-clear">Clear faults</button>
+      <span class="muted small" style="font-weight:600">Clearing also resets the readiness monitors.</span>
     </div>`, { kind: 'dtc' });
   renderDtcList();
   bridge.readDtc();
@@ -160,10 +160,10 @@ function openDtc() {
 let clearArmed = 0;
 function clearDtc() {
   const b = $('#dtc-clear');
-  if (Date.now() - clearArmed > 3000) { clearArmed = Date.now(); b.textContent = 'Натисни пак за потвърждение'; return; }
-  clearArmed = 0; b.textContent = 'Изтриване…'; bridge.clearDtc();
+  if (Date.now() - clearArmed > 3000) { clearArmed = Date.now(); b.textContent = 'Press again to confirm'; return; }
+  clearArmed = 0; b.textContent = 'Clearing…'; bridge.clearDtc();
 }
-bridge.on('dtc', codes => { state.dtc = codes; updateDtcUi(); const b = $('#dtc-clear'); if (b) b.textContent = 'Изтрий грешките'; });
+bridge.on('dtc', codes => { state.dtc = codes; updateDtcUi(); const b = $('#dtc-clear'); if (b) b.textContent = 'Clear faults'; });
 
 // ---------- sheet ----------
 let sheetReturnFocus = null;
@@ -196,7 +196,7 @@ bridge.on('carplay', cp => {
   const dot = cp.busy ? 'busy' : cp.connected ? '' : 'off';
   $('#cp-dot').className = `dot ${dot}`;
   $('#dock-cp-dot').className = `dot dock-badge ${dot}`;
-  $('#cp-status').textContent = cp.busy ? 'Свързване…' : cp.connected ? (cp.mode === 'USB' ? 'Свързан с кабел' : 'Свързан безжично') : 'Изчакване на iPhone';
+  $('#cp-status').textContent = cp.busy ? 'Connecting…' : cp.connected ? (cp.mode === 'USB' ? 'Connected by cable' : 'Connected wirelessly') : 'Waiting for iPhone';
   $('#cp-mode').textContent = cp.mode || 'Wi-Fi';
   $('#map-slot').classList.toggle('live', !!cp.mapActive);
   updateMapRect();
@@ -233,22 +233,22 @@ bridge.on('wifi', w => {
   state.wifi = w;
   $('#wifi-list').innerHTML = w.networks.map(n => `<button class="item pressable ${n.ssid === w.current ? 'on' : ''}" data-ssid="${n.ssid}">
     ${bars(n.level)}<div class="grow"><div class="item-t">${n.ssid}</div>
-    <div class="item-s">${n.ssid === w.current ? 'Свързан' : n.hotspot ? 'Hotspot на телефон' : n.secure ? 'Защитена' : 'Отворена'}</div></div>
+    <div class="item-s">${n.ssid === w.current ? 'Connected' : n.hotspot ? 'Phone hotspot' : n.secure ? 'Secured' : 'Open'}</div></div>
     ${n.secure ? '<span class="muted">🔒</span>' : ''}</button>`).join('');
 });
 bridge.on('bt', b => {
   state.bt = b;
-  const st = { connected: 'Свързано', paired: 'Сдвоено', pairing: 'Сдвояване…' };
+  const st = { connected: 'Connected', paired: 'Paired', pairing: 'Pairing…' };
   const row = (d, sec) => `<button class="item pressable ${d.state === 'connected' ? 'on' : ''}" data-bt="${d.addr}" data-sec="${sec}">
     ${BT_IC[d.type] || BT_IC.audio}<div class="grow"><div class="item-t">${d.name}</div>
-    <div class="item-s">${st[d.state] || 'Докосни за сдвояване'}</div></div>${d.state === 'pairing' ? '<span class="spin"></span>' : ''}</button>`;
-  $('#bt-list').innerHTML = `<div class="list-sec">Сдвоени</div>${b.paired.map(d => row(d, 'paired')).join('')}
-    <div class="list-sec">Налични ${b.scanning ? '· търсене…' : ''}</div>
-    ${b.found.length ? b.found.map(d => row(d, 'found')).join('') : `<div class="item-s" style="padding:4px">${b.scanning ? '' : 'Натисни „Търси“'}</div>`}`;
+    <div class="item-s">${st[d.state] || 'Tap to pair'}</div></div>${d.state === 'pairing' ? '<span class="spin"></span>' : ''}</button>`;
+  $('#bt-list').innerHTML = `<div class="list-sec">Paired</div>${b.paired.map(d => row(d, 'paired')).join('')}
+    <div class="list-sec">Available ${b.scanning ? '· searching…' : ''}</div>
+    ${b.found.length ? b.found.map(d => row(d, 'found')).join('') : `<div class="item-s" style="padding:4px">${b.scanning ? '' : 'Press “Search”'}</div>`}`;
 });
 bridge.on('net', n => {
-  $('#net-text').textContent = n.state === 'on' ? `Свързан · ${n.via}` : 'Няма връзка · включи Personal Hotspot на iPhone';
-  $('#net-btn').textContent = n.state === 'on' ? 'Свързан' : 'Свържи към iPhone';
+  $('#net-text').textContent = n.state === 'on' ? `Connected · ${n.via}` : 'No connection · turn on Personal Hotspot on the iPhone';
+  $('#net-btn').textContent = n.state === 'on' ? 'Connected' : 'Connect to iPhone';
 });
 
 // ---------- brightness (night by clock) ----------
@@ -263,8 +263,8 @@ function applyBrightness() {
   const dim = ((100 - pct) / 100) * 0.78; // never fully black: stays readable
   $('#dim').style.opacity = dim.toFixed(3);
   bridge.setDim(dim);
-  $('#dock-mode').textContent = state.mode === 'night' ? 'НОЩ' : 'ДЕН';
-  $('#bright-pill').textContent = `${state.mode === 'night' ? 'Нощ' : 'Ден'} · ${pct}%`;
+  $('#dock-mode').textContent = state.mode === 'night' ? 'NIGHT' : 'DAY';
+  $('#bright-pill').textContent = `${state.mode === 'night' ? 'Night' : 'Day'} · ${pct}%`;
 }
 function applyAccent() {
   const h = prefs.accent, rgb = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
@@ -288,7 +288,7 @@ function initSettings() {
   $('#auto-toggle').classList.toggle('on', prefs.auto);
   $('#theme-toggle').classList.toggle('on', prefs.light);
   document.documentElement.classList.toggle('light', prefs.light);
-  $('#theme-label').textContent = prefs.light ? 'Включена' : 'Изключена';
+  $('#theme-label').textContent = prefs.light ? 'On' : 'Off';
   applyAccent();
 }
 
@@ -307,10 +307,10 @@ const ACTIONS = {
   dtc: openDtc,
   'dtc-clear': clearDtc,
   'sheet-close': closeSheet,
-  'wifi-scan': () => { bridge.wifiScan(); toast('Търсене на Wi-Fi мрежи…'); },
+  'wifi-scan': () => { bridge.wifiScan(); toast('Looking for Wi-Fi networks…'); },
   'bt-scan': () => bridge.btScan(),
   tether: () => bridge.phoneInternet(),
-  auto: () => { prefs.auto = !prefs.auto; save(); $('#auto-toggle').classList.toggle('on', prefs.auto); applyBrightness(); toast(prefs.auto ? 'Яркост по час' : 'Ръчна яркост'); },
+  auto: () => { prefs.auto = !prefs.auto; save(); $('#auto-toggle').classList.toggle('on', prefs.auto); applyBrightness(); toast(prefs.auto ? 'Brightness by the clock' : 'Manual brightness'); },
   theme: () => { prefs.light = !prefs.light; save(); initSettings(); },
 };
 document.addEventListener('click', e => {
@@ -325,7 +325,7 @@ document.addEventListener('click', e => {
   else if (d.pkg) bridge.launch(d.pkg);
   else if (d.ssid) bridge.wifiConnect(d.ssid);
   else if (d.bt && d.sec === 'found') bridge.btPair(d.bt);
-  else if (d.accent) { prefs.accent = d.accent; save(); applyAccent(); toast(`Акцент: ${ACCENTS.find(a => a[0] === d.accent)[1]}`); }
+  else if (d.accent) { prefs.accent = d.accent; save(); applyAccent(); toast(`Accent: ${ACCENTS.find(a => a[0] === d.accent)[1]}`); }
 });
 // Long press (touch/mouse) on an app toggles favourite.
 let pressT;

@@ -29,7 +29,7 @@ object Elm {
     @Volatile var address: String? = null
 
     var on = false; private set
-    var status = "Търси OBD адаптер…"; private set
+    var status = "Looking for the OBD adapter…"; private set
     var supported: Set<String>? = null; private set
     var dtc: List<String> = emptyList(); private set
 
@@ -64,19 +64,19 @@ object Elm {
         while (true) {
             val dev = device()
             if (dev == null) {
-                status(false, "Няма сдвоен OBD адаптер · Връзки → Bluetooth")
+                status(false, "No paired OBD adapter · Connect → Bluetooth")
                 Thread.sleep(5000)
                 continue
             }
             try {
-                status(false, "Свързване с ${dev.name}…")
+                status(false, "Connecting to ${dev.name}…")
                 BluetoothAdapter.getDefaultAdapter().cancelDiscovery() // discovery makes RFCOMM connect fail
                 val s = dev.createRfcommSocketToServiceRecord(SPP)
                 socket = s
                 s.connect()
                 session(Io(s))
             } catch (_: IOException) {
-                status(false, "Няма връзка с адаптера · нов опит…")
+                status(false, "Cannot reach the adapter · retrying…")
             }
             runCatching { socket?.close() }
             socket = null
@@ -89,10 +89,10 @@ object Elm {
         for (c in listOf("ATE0", "ATL0", "ATS0", "ATH0", "ATSP0")) io.cmd(c)
         var sup: Set<Int>
         while (true) { // the ECU answers only with the ignition on
-            status(false, "Търси протокола на колата…")
+            status(false, "Finding the car's protocol…")
             sup = supportedPids(io)
             if (sup.isNotEmpty()) break
-            status(false, "Колата не отговаря · завърти ключа")
+            status(false, "The car is not answering · turn the key")
             Thread.sleep(5000)
         }
         val proto = io.cmd("ATDP").trim().removePrefix("AUTO,").trim()
@@ -123,7 +123,7 @@ object Elm {
             }
             if (got > 0) { misses = 0; status(true, proto) }
             else if (round % 4 == 0 && ++misses >= 3) {
-                status(false, "Колата не отговаря")
+                status(false, "The car is not answering")
                 if (misses >= 10) throw IOException("ELM stopped answering")
             }
             round++

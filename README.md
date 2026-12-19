@@ -2,8 +2,6 @@
 
 A light car launcher for an Android TV box (made for an EON box on an Audi RNS-E screen, 800×480). It shows the live CarPlay map and OBD data, and controls Wi-Fi, Bluetooth and the hotspot. CarPlay comes from [DiPlay](https://github.com/shihabal3amri/DiPlay), a separate app installed next to it.
 
-The launcher's own interface is in Bulgarian.
-
 ## Install with Claude
 
 You need a computer with [Claude Code](https://claude.com/claude-code), the box switched on and on the same Wi-Fi network, and an iPhone.
@@ -23,7 +21,7 @@ Clone the repo, read CLAUDE.md and follow its steps. Ask me before you change a 
 
 ## What matters most for smooth CarPlay
 
-- **Before you drive off:** Връзки (Connections) → „Изключи Wi-Fi за колата“ (Turn Wi-Fi off for the car). With no known network nearby the box keeps searching, and that takes CarPlay from about 55 down to 10–37 frames per second. The hotspot stays on.
+- **Before you drive off:** Connect → "Turn Wi-Fi off for the car". With no known network nearby the box keeps searching, and that takes CarPlay from about 55 down to 10–37 frames per second. The hotspot stays on.
 - If DiPlay shows "Car hotspot is off", wait 20 seconds and press "Retry connection".
 - In DiPlay: HEVC, Smooth video and Direct video output on, Resolution 100%, Frame rate 60 fps. The settings survive a restart.
 - The Waze map comes from the phone at about 30 frames per second. The box cannot raise that.

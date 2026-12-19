@@ -66,7 +66,7 @@ object Hotspot {
     /** Starts or stops the hotspot; [done] gets null on success or the reason it failed, on the main thread. */
     fun set(ctx: Context, on: Boolean, retry: Boolean = true, done: (String?) -> Unit) {
         try {
-            val tm = ctx.getSystemService("tethering") ?: return done("Няма услуга за споделяне")
+            val tm = ctx.getSystemService("tethering") ?: return done("No tethering service")
             val cls = Class.forName("android.net.TetheringManager")
             if (!on) {
                 cls.getMethod("stopTethering", Int::class.javaPrimitiveType).invoke(tm, TETHERING_WIFI)
@@ -79,7 +79,7 @@ object Hotspot {
                     // 5 = internal error: Wi-Fi was busy (e.g. still booting or another start in flight); one retry clears it.
                     "onTetheringFailed" -> if (retry && args?.getOrNull(0) == 5) {
                         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ if (isOn(ctx)) done(null) else set(ctx, true, false, done) }, 3000)
-                    } else done("Отказан (код ${args?.getOrNull(0)})")
+                    } else done("Refused (code ${args?.getOrNull(0)})")
                     "hashCode" -> return@newProxyInstance System.identityHashCode(proxy)
                     "equals" -> return@newProxyInstance proxy === args?.getOrNull(0)
                     "toString" -> return@newProxyInstance "AutoOS hotspot"
@@ -90,7 +90,7 @@ object Hotspot {
                 .invoke(tm, TETHERING_WIFI, ctx.mainExecutor, cb)
         } catch (e: Throwable) {
             val cause = (e as? java.lang.reflect.InvocationTargetException)?.targetException ?: e
-            done(if (cause is SecurityException) "Няма разрешение · adb shell appops set bg.autoos WRITE_SETTINGS allow" else "Не се получи: ${cause.javaClass.simpleName}")
+            done(if (cause is SecurityException) "No permission · adb shell appops set bg.autoos WRITE_SETTINGS allow" else "Failed: ${cause.javaClass.simpleName}")
         }
     }
 }
